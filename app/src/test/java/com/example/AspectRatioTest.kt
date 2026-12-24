@@ -16,6 +16,7 @@ import com.example.core.orientedPixelSize
 import com.example.mediaengine.createExportPresentation
 import com.example.mediaengine.createPreviewPresentation
 import com.example.mediaengine.drawStillImageFrame
+import com.example.mediaengine.StudioShaders
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,6 +27,23 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 class AspectRatioSizingTest {
+
+    @Test
+    fun shaderTextureCoordinatePrecisionUsesDeviceCapabilityConsistently() {
+        val highPrecision = StudioShaders.withFragmentPrecision(
+            "precision mediump float; varying highp vec2 vTexCoord;",
+            highPrecision = true,
+        )
+        assertTrue(highPrecision.contains("precision highp float;"))
+        assertTrue(highPrecision.contains("varying highp vec2 vTexCoord;"))
+
+        val fallback = StudioShaders.withFragmentPrecision(
+            "precision highp float; varying highp vec2 vTexCoord;",
+            highPrecision = false,
+        )
+        assertTrue(fallback.contains("precision mediump float;"))
+        assertTrue(fallback.contains("varying mediump vec2 vTexCoord;"))
+    }
 
     @Test
     fun exportDimensionsSupportCommonAspectRatiosAtSelectedResolution() {

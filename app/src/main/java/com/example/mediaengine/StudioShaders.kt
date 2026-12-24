@@ -11,10 +11,20 @@ package com.example.mediaengine
  */
 object StudioShaders {
 
+    internal fun withFragmentPrecision(source: String, highPrecision: Boolean): String {
+        val precision = if (highPrecision) "highp" else "mediump"
+        return source
+            .replace("precision mediump float;", "precision $precision float;")
+            .replace("precision highp float;", "precision $precision float;")
+            .replace("varying highp vec2 vTexCoord;", "varying $precision vec2 vTexCoord;")
+            .replace("varying mediump vec2 vTexCoord;", "varying $precision vec2 vTexCoord;")
+            .replace("varying vec2 vTexCoord;", "varying $precision vec2 vTexCoord;")
+    }
+
     const val FULLSCREEN_VERTEX_SHADER = """
         attribute vec4 aFramePosition;
         attribute vec2 aTexCoord;
-        varying vec2 vTexCoord;
+        varying highp vec2 vTexCoord;
         void main() {
             gl_Position = aFramePosition;
             vTexCoord = aTexCoord;
@@ -25,8 +35,8 @@ object StudioShaders {
      * Pass 1: Flip, Zoom, Base Color Adjustments, Vignette, Chroma Key OR Offline AI Segmentation cutout.
      */
     const val BASE_AND_KEY_FRAGMENT_SHADER = """
-        precision mediump float;
-        varying vec2 vTexCoord;
+        precision highp float;
+        varying highp vec2 vTexCoord;
         uniform sampler2D uTexSampler;
         uniform sampler2D uSegMaskSampler;
 
@@ -117,8 +127,8 @@ object StudioShaders {
      * offline ML Kit multi-anchor facial deformations.
      */
     const val LAYER_EFFECT_FRAGMENT_SHADER = """
-        precision mediump float;
-        varying vec2 vTexCoord;
+        precision highp float;
+        varying highp vec2 vTexCoord;
         uniform sampler2D uTexSampler;
 
         uniform int uShaderCode;

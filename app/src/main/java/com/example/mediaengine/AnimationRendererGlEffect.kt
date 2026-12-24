@@ -62,6 +62,7 @@ private class AnimationRendererShaderProgram(
     private var frameWidth = 1
     private var frameHeight = 1
     private var outputFboId = 0
+    private var fragmentHighPrecision: Boolean? = null
 
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
         frameWidth = inputWidth.coerceAtLeast(1)
@@ -341,18 +342,41 @@ private class AnimationRendererShaderProgram(
     }
 
     private fun ensurePrograms() {
+        val highPrecision = fragmentHighPrecision ?: supportsFragmentHighPrecision().also {
+            fragmentHighPrecision = it
+        }
         if (baseProgram == null) {
             baseProgram = GlProgram(
-                StudioShaders.FULLSCREEN_VERTEX_SHADER,
-                StudioShaders.BASE_AND_KEY_FRAGMENT_SHADER,
+                StudioShaders.withFragmentPrecision(StudioShaders.FULLSCREEN_VERTEX_SHADER, highPrecision),
+                StudioShaders.withFragmentPrecision(
+                    StudioShaders.BASE_AND_KEY_FRAGMENT_SHADER,
+                    highPrecision,
+                ),
             )
         }
         if (layerProgram == null) {
             layerProgram = GlProgram(
-                StudioShaders.FULLSCREEN_VERTEX_SHADER,
-                StudioShaders.LAYER_EFFECT_FRAGMENT_SHADER,
+                StudioShaders.withFragmentPrecision(StudioShaders.FULLSCREEN_VERTEX_SHADER, highPrecision),
+                StudioShaders.withFragmentPrecision(
+                    StudioShaders.LAYER_EFFECT_FRAGMENT_SHADER,
+                    highPrecision,
+                ),
             )
         }
+    }
+
+    private fun supportsFragmentHighPrecision(): Boolean {
+        val range = IntArray(2)
+        val precision = IntArray(1)
+        GLES20.glGetShaderPrecisionFormat(
+            GLES20.GL_FRAGMENT_SHADER,
+            GLES20.GL_HIGH_FLOAT,
+            range,
+            0,
+            precision,
+            0,
+        )
+        return precision[0] > 0 && range.any { it > 0 }
     }
 
     private fun ensurePingPongTargets(width: Int, height: Int) {
