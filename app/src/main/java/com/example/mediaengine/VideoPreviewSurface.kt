@@ -25,6 +25,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.example.core.RenderSnapshot
+import com.example.core.ExportAspectRatio
+import com.example.core.ImageFitMode
 import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicReference
 
@@ -45,15 +47,24 @@ fun VideoPreviewSurface(
     onPositionChanged: (Long) -> Unit = {},
     onIsPlayingChanged: (Boolean) -> Unit = {},
     onSeekConsumed: () -> Unit = {},
+    sourceWidth: Int = 1280,
+    sourceHeight: Int = 720,
+    outputAspectRatio: ExportAspectRatio = ExportAspectRatio.ORIGINAL,
+    imageFitMode: ImageFitMode = ImageFitMode.FIT,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val player = remember(videoUri) {
+    val player = remember(videoUri, snapshotRef, sourceWidth, sourceHeight, outputAspectRatio, imageFitMode) {
         ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ALL
-            setVideoEffects(listOf(AnimationRendererGlEffect(snapshotRef)))
+            setVideoEffects(
+                listOf(
+                    AnimationRendererGlEffect(snapshotRef),
+                    createPreviewPresentation(sourceWidth, sourceHeight, outputAspectRatio, imageFitMode),
+                ),
+            )
             if (videoUri.isNotBlank()) {
                 setMediaItem(MediaItem.fromUri(videoUri))
                 prepare()

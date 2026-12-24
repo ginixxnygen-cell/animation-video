@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import com.example.core.ExportFps
 import com.example.core.ExportQuality
 import com.example.core.ExportResolution
+import com.example.core.ExportAspectRatio
+import com.example.core.ImageFitMode
 import com.example.core.ExportSettings
 import com.example.core.ProjectState
 import com.example.coreui.EmptyMediaStateCard
@@ -66,7 +68,7 @@ fun ExportStudioScreen(
     project: ProjectState?,
     exportState: ExportJobState,
     onBack: () -> Unit,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onUpdateSettings: ((ExportSettings) -> ExportSettings) -> Unit,
     onStartExport: () -> Unit,
@@ -83,9 +85,9 @@ fun ExportStudioScreen(
             Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
                 EmptyMediaStateCard(
                     title = "No Project to Export",
-                    subtitle = "Import a video or load the 6-second demo clip to render an MP4 through the shared Media3 GPU pipeline.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    subtitle = "Import a video or still image, or load the 6-second demo clip to render an MP4 through the shared Media3 GPU pipeline.",
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )
@@ -268,6 +270,34 @@ fun ExportStudioScreen(
                                 selected = settings.resolution == res,
                                 onClick = { onUpdateSettings { it.copy(resolution = res) } },
                                 label = { Text(res.label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = PrimaryPurple,
+                                    selectedLabelColor = Color.White,
+                                ),
+                            )
+                        }
+                    }
+                    Text("Aspect Ratio", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ExportAspectRatio.entries.forEach { aspect ->
+                            FilterChip(
+                                selected = settings.aspectRatio == aspect,
+                                onClick = { onUpdateSettings { it.copy(aspectRatio = aspect) } },
+                                label = { Text(aspect.label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = PrimaryPurple,
+                                    selectedLabelColor = Color.White,
+                                ),
+                            )
+                        }
+                    }
+                    Text("Image Fit", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ImageFitMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = settings.imageFitMode == mode,
+                                onClick = { onUpdateSettings { it.copy(imageFitMode = mode) } },
+                                label = { Text(mode.label) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = PrimaryPurple,
                                     selectedLabelColor = Color.White,

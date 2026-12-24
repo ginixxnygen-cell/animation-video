@@ -78,7 +78,7 @@ fun MaskingStudioScreen(
     playheadMs: Long,
     showMaskGuides: Boolean,
     onBack: () -> Unit,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onToggleGuides: (Boolean) -> Unit,
     onAddMask: (MaskShape) -> Unit,
@@ -98,8 +98,8 @@ fun MaskingStudioScreen(
                 EmptyMediaStateCard(
                     title = "Load a Video to Mask",
                     subtitle = "Create precision GPU masks, feather edges, keyframe frame-by-frame motion, and attach masks to individual effect layers.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )
@@ -136,6 +136,10 @@ fun MaskingStudioScreen(
             VideoPreviewSurface(
                 videoUri = project.videoUri,
                 snapshotRef = snapshotRef,
+                sourceWidth = project.width,
+                sourceHeight = project.height,
+                outputAspectRatio = project.exportSettings.aspectRatio,
+                imageFitMode = project.exportSettings.imageFitMode,
                 isPlayingRequested = false,
                 onPositionChanged = onPlayheadChanged,
                 modifier = Modifier.fillMaxSize(),

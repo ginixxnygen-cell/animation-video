@@ -71,7 +71,7 @@ import java.util.Locale
 @Composable
 fun ProjectsScreen(
     projects: List<ProjectState>,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onOpenProject: (ProjectState) -> Unit,
     onRenameProject: (String, String) -> Unit,
@@ -109,7 +109,7 @@ fun ProjectsScreen(
                 )
             }
             Button(
-                onClick = onImportVideo,
+                onClick = onImportMedia,
                 shape = RoundedCornerShape(999.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple),
                 modifier = Modifier
@@ -131,9 +131,9 @@ fun ProjectsScreen(
             ) {
                 EmptyMediaStateCard(
                     title = "Your Studio Is Ready",
-                    subtitle = "Import a video from your device or generate a 6-second 720p demo clip to explore effects, masking, tracking, and MP4 export.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    subtitle = "Import a video or still image, or generate a 6-second 720p demo clip to explore effects, masking, tracking, and MP4 export.",
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )

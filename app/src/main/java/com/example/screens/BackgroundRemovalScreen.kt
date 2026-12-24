@@ -67,7 +67,7 @@ fun BackgroundRemovalScreen(
     snapshotRef: AtomicReference<RenderSnapshot>,
     segAiState: OfflineAiJobState,
     onBack: () -> Unit,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onUpdateBackground: ((BackgroundConfig) -> BackgroundConfig) -> Unit,
     onRunOfflineSegmentation: () -> Unit,
@@ -84,8 +84,8 @@ fun BackgroundRemovalScreen(
                 EmptyMediaStateCard(
                     title = "Load a Video to Isolate",
                     subtitle = "Remove backgrounds automatically using bundled offline AI selfie segmentation or real-time GPU chroma key.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )
@@ -113,6 +113,10 @@ fun BackgroundRemovalScreen(
             VideoPreviewSurface(
                 videoUri = project.videoUri,
                 snapshotRef = snapshotRef,
+                sourceWidth = project.width,
+                sourceHeight = project.height,
+                outputAspectRatio = project.exportSettings.aspectRatio,
+                imageFitMode = project.exportSettings.imageFitMode,
                 isPlayingRequested = true,
                 onPositionChanged = onPlayheadChanged,
                 modifier = Modifier.fillMaxSize(),

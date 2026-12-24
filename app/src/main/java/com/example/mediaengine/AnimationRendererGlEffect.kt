@@ -57,6 +57,8 @@ private class AnimationRendererShaderProgram(
     private var pongFboId = 0
     private var segMaskTexId = 0
     private var loadedMaskPath: String? = null
+    private var pingPongWidth = 0
+    private var pingPongHeight = 0
     private var frameWidth = 1
     private var frameHeight = 1
     private var outputFboId = 0
@@ -354,11 +356,17 @@ private class AnimationRendererShaderProgram(
     }
 
     private fun ensurePingPongTargets(width: Int, height: Int) {
-        if (pingTexId != 0 && pongTexId != 0) return
+        if (pingTexId != 0 && pongTexId != 0 && pingPongWidth == width && pingPongHeight == height) return
+        if (pingTexId != 0) GlUtil.deleteTexture(pingTexId)
+        if (pongTexId != 0) GlUtil.deleteTexture(pongTexId)
+        if (pingFboId != 0) GlUtil.deleteFbo(pingFboId)
+        if (pongFboId != 0) GlUtil.deleteFbo(pongFboId)
         pingTexId = GlUtil.createTexture(width, height, /* useHighPrecisionColorComponents = */ false)
         pingFboId = GlUtil.createFboForTexture(pingTexId)
         pongTexId = GlUtil.createTexture(width, height, /* useHighPrecisionColorComponents = */ false)
         pongFboId = GlUtil.createFboForTexture(pongTexId)
+        pingPongWidth = width
+        pingPongHeight = height
     }
 
     private fun bindFramebuffer(fboId: Int, width: Int, height: Int) {
@@ -385,6 +393,8 @@ private class AnimationRendererShaderProgram(
         pongTexId = 0
         pingFboId = 0
         pongFboId = 0
+        pingPongWidth = 0
+        pingPongHeight = 0
         segMaskTexId = 0
         loadedMaskPath = null
     }

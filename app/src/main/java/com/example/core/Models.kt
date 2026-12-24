@@ -178,6 +178,7 @@ data class BackgroundConfig(
 )
 
 enum class ExportResolution(val label: String, val shortSidePx: Int?) {
+    SOURCE("Source", null),
     RES_480P("480p", 480),
     RES_720P("720p", 720),
     RES_1080P("1080p", 1080),
@@ -202,6 +203,8 @@ enum class ExportQuality(val label: String, val bitrateMbps: Int) {
 @JsonClass(generateAdapter = true)
 data class ExportSettings(
     val resolution: ExportResolution = ExportResolution.RES_1080P,
+    val aspectRatio: ExportAspectRatio = ExportAspectRatio.ORIGINAL,
+    val imageFitMode: ImageFitMode = ImageFitMode.FIT,
     val fps: ExportFps = ExportFps.FPS_30,
     val quality: ExportQuality = ExportQuality.HIGH,
     val fileName: String = "AnimationRenderer_Output",
@@ -216,6 +219,8 @@ data class ProjectState(
     val thumbnailPath: String? = null,
     val width: Int = 1280,
     val height: Int = 720,
+    val sourceImageWidth: Int? = null,
+    val sourceImageHeight: Int? = null,
     val durationMs: Long = 0L,
     val fps: Int = 30,
     val trimStartMs: Long = 0L,

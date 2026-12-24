@@ -17,6 +17,8 @@ import com.example.core.BaseAdjustments
 import com.example.core.CustomPreset
 import com.example.core.EffectLayer
 import com.example.core.ExportSettings
+import com.example.core.fitPixelSizeWithin
+import com.example.core.orientedPixelSize
 import com.example.core.KeyframeMath
 import com.example.core.MaskDefinition
 import com.example.core.MaskKeyframe
@@ -206,7 +208,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         syncRenderSnapshot()
     }
 
-    fun importVideoUri(uri: Uri, onReady: () -> Unit = {}) {
+    fun importMediaUri(uri: Uri, onReady: () -> Unit = {}) {
         viewModelScope.launch {
             _isBusyImporting.value = true
             try {
@@ -216,17 +218,28 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         Intent.FLAG_GRANT_READ_URI_PERMISSION,
                     )
                 }
-                val meta = withContext(Dispatchers.IO) { extractMetadataAndThumbnail(uri) }
+                val imageClip = if (appContext.contentResolver.getType(uri)?.startsWith("image/") == true) {
+                    SampleVideoGenerator.generateImageClip(appContext, uri)
+                } else {
+                    null
+                }
+                val mediaUri = imageClip?.let { Uri.parse(it.uri) } ?: uri
+                val meta = withContext(Dispatchers.IO) { extractMetadataAndThumbnail(mediaUri) }
                 val prefs = preferences.value
+                val width = imageClip?.width ?: meta.width
+                val height = imageClip?.height ?: meta.height
+                val durationMs = imageClip?.durationMs ?: meta.durationMs
                 val project = ProjectState(
                     title = "Edit ${projects.value.size + 1}",
-                    videoUri = uri.toString(),
+                    videoUri = mediaUri.toString(),
                     thumbnailPath = meta.thumbnailPath,
-                    width = meta.width,
-                    height = meta.height,
-                    durationMs = meta.durationMs,
+                    width = width,
+                    height = height,
+                    sourceImageWidth = imageClip?.sourceImageWidth,
+                    sourceImageHeight = imageClip?.sourceImageHeight,
+                    durationMs = durationMs,
                     trimStartMs = 0L,
-                    trimEndMs = meta.durationMs,
+                    trimEndMs = durationMs,
                     masks = listOf(MaskDefinition(name = "Main Mask", shape = MaskShape.ELLIPSE)),
                     exportSettings = ExportSettings(
                         resolution = prefs.defaultExportResolution,
@@ -236,7 +249,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 )
                 repository.saveProject(project)
                 setActiveProjectInternal(project, resetHistory = true)
-                _statusMessage.value = "Video imported (${meta.width}x${meta.height})"
+                _statusMessage.value = if (imageClip == null) {
+                    "Video imported (${width}x${height})"
+                } else {
+                    "Image imported as a 6-second clip (${width}x${height})"
+                }
                 onReady()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -335,6 +352,20 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         val privateRoot = privateFiles.path + File.separator
                         if (thumbnail.isFile && thumbnail.path.startsWith(privateRoot)) {
                             thumbnail.delete()
+                        }
+                    }
+                }
+                projectToDelete?.videoUri?.let { uriString ->
+                    val uri = Uri.parse(uriString)
+                    if (uri.scheme == "file" && !repository.hasVideoReference(uriString)) {
+                        val file = File(uri.path ?: return@let).canonicalFile
+                        val samplesDir = File(appContext.filesDir, "samples").canonicalFile
+                        if (
+                            file.parentFile == samplesDir &&
+                            file.name.startsWith("image_") &&
+                            file.extension == "mp4"
+                        ) {
+                            file.delete()
                         }
                     }
                 }
@@ -1004,14 +1035,19 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             } else {
                 retriever.setDataSource(appContext, uri)
             }
-            val w = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 1280
-            val h = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 720
+            val rawWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 1280
+            val rawHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 720
+            val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+            val size = orientedPixelSize(rawWidth, rawHeight, rotation)
+            val w = size.width
+            val h = size.height
             val dur = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 6000L
             val frame = retriever.getFrameAtTime(500_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             val thumbPath = frame?.let { bmp ->
                 val dir = File(appContext.filesDir, "thumbnails").apply { mkdirs() }
                 val file = File(dir, "thumb_${System.currentTimeMillis()}.jpg")
-                val scaled = Bitmap.createScaledBitmap(bmp, 480, (480f * bmp.height / bmp.width.coerceAtLeast(1)).toInt().coerceAtLeast(200), true)
+                val size = fitPixelSizeWithin(bmp.width, bmp.height, 480, 480)
+                val scaled = Bitmap.createScaledBitmap(bmp, size.width, size.height, true)
                 FileOutputStream(file).use { out ->
                     scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
                 }

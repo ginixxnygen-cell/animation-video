@@ -45,6 +45,9 @@ interface ProjectDao {
     @Query("SELECT * FROM projects WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ProjectEntity?
 
+    @Query("SELECT payloadJson FROM projects")
+    suspend fun getProjectPayloads(): List<String>
+
     @Query("SELECT EXISTS(SELECT 1 FROM projects WHERE thumbnailPath = :path)")
     suspend fun hasThumbnailReference(path: String): Boolean
 
@@ -146,6 +149,12 @@ class ProjectRepository(
 
     suspend fun hasThumbnailReference(path: String): Boolean {
         return projectDao.hasThumbnailReference(path)
+    }
+
+    suspend fun hasVideoReference(uri: String): Boolean {
+        return projectDao.getProjectPayloads().any { json ->
+            serializer.decodeProject(json)?.videoUri == uri
+        }
     }
 
     suspend fun saveProject(project: ProjectState) {

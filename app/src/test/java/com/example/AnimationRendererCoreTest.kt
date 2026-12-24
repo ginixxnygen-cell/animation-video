@@ -89,6 +89,8 @@ class AnimationRendererCoreTest {
             videoUri = "file:///tmp/demo.mp4",
             width = 1280,
             height = 720,
+            sourceImageWidth = 4032,
+            sourceImageHeight = 3024,
             durationMs = 6000L,
             effectLayers = listOf(
                 EffectsCatalog.createLayer(EffectsCatalog.byId.getValue("an_transform"), MaskScope.INSIDE),
@@ -100,6 +102,8 @@ class AnimationRendererCoreTest {
         assertNotNull(decoded)
         assertEquals(original.title, decoded!!.title)
         assertEquals(1, decoded.effectLayers.size)
+        assertEquals(4032, decoded.sourceImageWidth)
+        assertEquals(3024, decoded.sourceImageHeight)
         assertEquals(MaskScope.INSIDE, decoded.effectLayers.first().maskScope)
         assertEquals(1, decoded.masks.size)
     }

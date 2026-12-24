@@ -78,7 +78,7 @@ fun MotionTrackingScreen(
     trackingState: TrackingJobUiState,
     faceAiState: OfflineAiJobState,
     onBack: () -> Unit,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onSelectMode: (TrackingMode) -> Unit,
     onUpdateTarget: (Float, Float) -> Unit,
@@ -101,8 +101,8 @@ fun MotionTrackingScreen(
                 EmptyMediaStateCard(
                     title = "Load a Video to Track",
                     subtitle = "Detect faces offline with ML Kit landmarks (eyes, nose, mouth, cheeks) or track any moving object across frames.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )
@@ -133,6 +133,10 @@ fun MotionTrackingScreen(
             VideoPreviewSurface(
                 videoUri = project.videoUri,
                 snapshotRef = snapshotRef,
+                sourceWidth = project.width,
+                sourceHeight = project.height,
+                outputAspectRatio = project.exportSettings.aspectRatio,
+                imageFitMode = project.exportSettings.imageFitMode,
                 isPlayingRequested = false,
                 onPositionChanged = onPlayheadChanged,
                 modifier = Modifier.fillMaxSize(),

@@ -111,7 +111,7 @@ fun EditorScreen(
     canUndo: Boolean,
     canRedo: Boolean,
     onBack: () -> Unit,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onPlayheadChanged: (Long) -> Unit,
     onIsPlayingChanged: (Boolean) -> Unit,
@@ -155,10 +155,10 @@ fun EditorScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 EmptyMediaStateCard(
-                    title = "No Active Video",
-                    subtitle = "Import a video from your device or generate a 6-second demo clip to start editing with live GPU shaders.",
-                    actionLabel = "Import Video",
-                    onAction = onImportVideo,
+                    title = "No Active Project",
+                    subtitle = "Import a video or still image, or generate a 6-second demo clip to start editing with live GPU shaders.",
+                    actionLabel = "Import Media",
+                    onAction = onImportMedia,
                     secondaryLabel = "Try 6s Demo Clip",
                     onSecondaryAction = onTryDemoClip,
                 )
@@ -244,6 +244,10 @@ fun EditorScreen(
             VideoPreviewSurface(
                 videoUri = project.videoUri,
                 snapshotRef = snapshotRef,
+                sourceWidth = project.width,
+                sourceHeight = project.height,
+                outputAspectRatio = project.exportSettings.aspectRatio,
+                imageFitMode = project.exportSettings.imageFitMode,
                 playbackSpeed = project.playbackSpeed,
                 volume = project.volume,
                 muted = project.muted,

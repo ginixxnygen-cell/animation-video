@@ -11,7 +11,6 @@ import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.effect.Presentation
 import androidx.media3.effect.FrameDropEffect
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
@@ -26,6 +25,7 @@ import com.example.core.ExportSettings
 import com.example.core.ProjectState
 import com.example.core.RenderSnapshot
 import com.example.mediaengine.AnimationRendererGlEffect
+import com.example.mediaengine.createExportPresentation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -94,9 +94,7 @@ class ExportManager(private val context: Context) {
         // FrameDropEffect caps the output frame rate at the selected FPS. It does not
         // invent frames when the source itself has a lower frame rate.
         videoEffects.add(FrameDropEffect.createDefaultFrameDropEffect(settings.fps.fps.toFloat()))
-        settings.resolution.shortSidePx?.let { shortSide ->
-            videoEffects.add(Presentation.createForHeight(shortSide))
-        }
+        videoEffects.add(createExportPresentation(project.width, project.height, settings))
 
         val clippingConfig = if (project.trimEndMs > project.trimStartMs && project.durationMs > 0L) {
             MediaItem.ClippingConfiguration.Builder()
@@ -224,4 +222,5 @@ class ExportManager(private val context: Context) {
                 uri
             }.getOrNull()
         }
+
 }

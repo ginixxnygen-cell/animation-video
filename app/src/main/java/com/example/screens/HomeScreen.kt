@@ -71,7 +71,7 @@ import java.io.File
 fun HomeScreen(
     projects: List<ProjectState>,
     isBusyImporting: Boolean,
-    onImportVideo: () -> Unit,
+    onImportMedia: () -> Unit,
     onTryDemoClip: () -> Unit,
     onOpenProject: (ProjectState) -> Unit,
     onNavigate: (StudioDestination) -> Unit,
@@ -120,7 +120,7 @@ fun HomeScreen(
             }
         }
 
-        // Prominent Import Video Hero Card
+        // Prominent media import hero card
         item {
             Surface(
                 modifier = Modifier
@@ -152,7 +152,7 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = "What you see in preview matches the exported MP4. Import any clip privately using the Android Photo Picker.",
+                            text = "Import a video or still image privately using the Android Photo Picker. Still images become 6-second editable clips.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -161,7 +161,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Button(
-                                onClick = onImportVideo,
+                                onClick = onImportMedia,
                                 enabled = !isBusyImporting,
                                 modifier = Modifier
                                     .weight(1f)
@@ -183,7 +183,7 @@ fun HomeScreen(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Import Video", style = MaterialTheme.typography.labelLarge)
+                                    Text("Import Media", style = MaterialTheme.typography.labelLarge)
                                 }
                             }
                             OutlinedButton(
@@ -271,7 +271,7 @@ fun HomeScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "Import a video or tap Demo to generate a 6s studio test clip.",
+                                    text = "Import a video or still image, or tap Demo to generate a 6s studio test clip.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

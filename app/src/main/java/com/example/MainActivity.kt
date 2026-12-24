@@ -130,19 +130,19 @@ private fun AnimationRendererRoot(
         }
     }
 
-    // Zero-permission Android Photo Picker for videos
-    val videoPicker = rememberLauncherForActivityResult(
+    // Zero-permission Android Photo Picker for videos and still images
+    val mediaPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri != null) {
-            viewModel.importVideoUri(uri) {
+            viewModel.importMediaUri(uri) {
                 navigateTo(StudioDestination.EDITOR)
             }
         }
     }
 
-    val launchVideoPicker: () -> Unit = {
-        videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+    val launchMediaPicker: () -> Unit = {
+        mediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
     }
 
     val launchDemoClip: () -> Unit = {
@@ -237,7 +237,7 @@ private fun AnimationRendererRoot(
                         HomeScreen(
                             projects = projects,
                             isBusyImporting = isBusyImporting,
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onOpenProject = { project ->
                                 viewModel.openProject(project)
@@ -262,7 +262,7 @@ private fun AnimationRendererRoot(
                     composable(StudioDestination.PROJECTS.route) {
                         ProjectsScreen(
                             projects = projects,
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onOpenProject = { project ->
                                 viewModel.openProject(project)
@@ -294,7 +294,7 @@ private fun AnimationRendererRoot(
                             canUndo = canUndo,
                             canRedo = canRedo,
                             onBack = { navController.popBackStack() },
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onPlayheadChanged = viewModel::updatePlayhead,
                             onIsPlayingChanged = viewModel::setPlaying,
@@ -321,7 +321,7 @@ private fun AnimationRendererRoot(
                             playheadMs = playheadMs,
                             showMaskGuides = showMaskGuides,
                             onBack = { navController.popBackStack() },
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onToggleGuides = viewModel::setShowMaskGuides,
                             onAddMask = viewModel::addMask,
@@ -342,7 +342,7 @@ private fun AnimationRendererRoot(
                             trackingState = trackingState,
                             faceAiState = faceAiState,
                             onBack = { navController.popBackStack() },
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onSelectMode = viewModel::selectOrCreateTrack,
                             onUpdateTarget = viewModel::updateTrackTargetPoint,
@@ -363,7 +363,7 @@ private fun AnimationRendererRoot(
                             snapshotRef = viewModel.renderSnapshotRef,
                             segAiState = segAiState,
                             onBack = { navController.popBackStack() },
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onUpdateBackground = viewModel::updateBackground,
                             onRunOfflineSegmentation = viewModel::runOfflineBackgroundSegmentation,
@@ -388,7 +388,7 @@ private fun AnimationRendererRoot(
                             project = activeProject,
                             exportState = exportState,
                             onBack = { navController.popBackStack() },
-                            onImportVideo = launchVideoPicker,
+                            onImportMedia = launchMediaPicker,
                             onTryDemoClip = launchDemoClip,
                             onUpdateSettings = viewModel::updateExportSettings,
                             onStartExport = viewModel::startExport,
