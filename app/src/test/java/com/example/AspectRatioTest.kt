@@ -183,6 +183,47 @@ class AspectRatioPresentationTest {
     }
 
     @Test
+    fun imageFrameFittingPreservesColorsForPortraitLandscapeAndSquareSources() {
+        val sourceSizes = listOf(
+            PixelSize(120, 90),
+            PixelSize(90, 180),
+            PixelSize(96, 96),
+        )
+
+        sourceSizes.forEach { size ->
+            val source = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
+            for (y in 0 until size.height) {
+                for (x in 0 until size.width) {
+                    source.setPixel(
+                        x,
+                        y,
+                        when {
+                            x < size.width / 3 -> Color.RED
+                            x < 2 * size.width / 3 -> Color.GREEN
+                            else -> Color.BLUE
+                        },
+                    )
+                }
+            }
+            val output = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
+            val fitted = fitPixelSizeWithin(size.width, size.height, output.width, output.height)
+
+            drawStillImageFrame(Canvas(output), source, output.width, output.height, fittedSize = fitted)
+
+            val centerY = (output.height - fitted.height) / 2 + fitted.height / 2
+            val left = (output.width - fitted.width) / 2
+            assertEquals(Color.RED, output.getPixel(left + fitted.width / 6, centerY))
+            assertEquals(Color.GREEN, output.getPixel(left + fitted.width / 2, centerY))
+            assertEquals(Color.BLUE, output.getPixel(left + fitted.width * 5 / 6, centerY))
+            if (size.width != size.height) {
+                assertEquals(Color.BLACK, output.getPixel(0, 0))
+            }
+            source.recycle()
+            output.recycle()
+        }
+    }
+
+    @Test
     fun exportPresentationConfiguresAllRequestedOutputDimensions() {
         val cases = listOf(
             ExportAspectRatio.LANDSCAPE_16_9 to PixelSize(1920, 1080),
