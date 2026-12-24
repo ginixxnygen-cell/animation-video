@@ -45,6 +45,9 @@ interface ProjectDao {
     @Query("SELECT * FROM projects WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ProjectEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM projects WHERE thumbnailPath = :path)")
+    suspend fun hasThumbnailReference(path: String): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: ProjectEntity)
 
@@ -139,6 +142,10 @@ class ProjectRepository(
 
     suspend fun getProject(id: String): ProjectState? {
         return projectDao.getById(id)?.let { serializer.decodeProject(it.payloadJson) }
+    }
+
+    suspend fun hasThumbnailReference(path: String): Boolean {
+        return projectDao.hasThumbnailReference(path)
     }
 
     suspend fun saveProject(project: ProjectState) {
