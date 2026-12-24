@@ -1,0 +1,6 @@
+{
+  "name": "AnimationRenderer",
+  "description": "Video editing and visual transformation studio with Media3 OpenGL effects, per-layer masking, motion tracking, background removal, and local command assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

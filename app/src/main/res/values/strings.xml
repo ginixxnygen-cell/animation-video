@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">AnimationRenderer</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_app_logo">AnimationRenderer logo</string>
+    <string name="cd_import_video">Import video from device</string>
+    <string name="cd_play">Play video</string>
+    <string name="cd_pause">Pause video</string>
+    <string name="cd_undo">Undo last change</string>
+    <string name="cd_redo">Redo change</string>
+    <string name="cd_compare">Compare original and rendered video</string>
+    <string name="cd_step_back">Step backward one frame</string>
+    <string name="cd_step_forward">Step forward one frame</string>
+    <string name="cd_more_options">More options</string>
+</resources>
