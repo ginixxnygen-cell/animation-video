@@ -461,10 +461,12 @@ internal fun drawStillImageFrame(
     canvas.drawColor(Color.BLACK)
     val left = (outputWidth - fittedSize.width) / 2f
     val top = (outputHeight - fittedSize.height) / 2f
-    canvas.drawBitmap(
-        bitmap,
-        null,
-        RectF(left, top, left + fittedSize.width, top + fittedSize.height),
-        paint,
-    )
+    val destination = RectF(left, top, left + fittedSize.width, top + fittedSize.height)
+    val saveCount = canvas.save()
+    try {
+        canvas.clipRect(destination)
+        canvas.drawBitmap(bitmap, null, destination, paint)
+    } finally {
+        canvas.restoreToCount(saveCount)
+    }
 }
