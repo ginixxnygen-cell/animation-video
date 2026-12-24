@@ -12,8 +12,11 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
+import androidx.media3.effect.FrameDropEffect
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.DefaultEncoderFactory
+import androidx.media3.transformer.VideoEncoderSettings
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
@@ -88,6 +91,9 @@ class ExportManager(private val context: Context) {
         val videoEffects = mutableListOf<Effect>(
             AnimationRendererGlEffect(AtomicReference(frozenSnapshot)),
         )
+        // FrameDropEffect caps the output frame rate at the selected FPS. It does not
+        // invent frames when the source itself has a lower frame rate.
+        videoEffects.add(FrameDropEffect.createDefaultFrameDropEffect(settings.fps.fps.toFloat()))
         settings.resolution.shortSidePx?.let { shortSide ->
             videoEffects.add(Presentation.createForHeight(shortSide))
         }
@@ -114,7 +120,16 @@ class ExportManager(private val context: Context) {
         val startTimeMs = System.currentTimeMillis()
         onState(ExportJobState.Exporting(2, "Initializing GPU shader pipeline...", null))
 
+        val encoderFactory = DefaultEncoderFactory.Builder(context)
+            .setRequestedVideoEncoderSettings(
+                VideoEncoderSettings.Builder()
+                    .setBitrate(settings.quality.bitrateMbps * 1_000_000)
+                    .build(),
+            )
+            .build()
+
         val transformer = Transformer.Builder(context)
+            .setEncoderFactory(encoderFactory)
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
