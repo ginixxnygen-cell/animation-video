@@ -161,7 +161,7 @@ private class AnimationRendererShaderProgram(
         program.setBufferAttribute(
             "aTexCoord",
             GlUtil.getTextureCoordinateBounds(),
-            2,
+            GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE,
         )
 
         val adj = snapshot.adjustments
@@ -235,7 +235,7 @@ private class AnimationRendererShaderProgram(
         program.setBufferAttribute(
             "aTexCoord",
             GlUtil.getTextureCoordinateBounds(),
-            2,
+            GlUtil.HOMOGENEOUS_COORDINATE_VECTOR_SIZE,
         )
 
         program.setIntUniform("uShaderCode", def.shaderFamily.shaderCode)
