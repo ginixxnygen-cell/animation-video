@@ -330,6 +330,7 @@ private fun AnimationRendererRoot(
                             onUpsertKeyframe = viewModel::upsertMaskKeyframeAtPlayhead,
                             onAttachMaskToLayer = viewModel::attachMaskToSelectedLayer,
                             onPlayheadChanged = viewModel::updatePlayhead,
+                            onDeleteMask = viewModel::deleteMask,
                         )
                     }
 
@@ -393,11 +394,5 @@ private fun AnimationRendererRoot(
                             onUpdateSettings = viewModel::updateExportSettings,
                             onStartExport = viewModel::startExport,
                             onCancelExport = viewModel::cancelExport,
-                            onResetExportState = viewModel::resetExportState,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
+                            onResetExportState = viewModel::reset    
+                            onResetExportState = viewModel::reset
